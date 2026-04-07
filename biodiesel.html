@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Matriz de Ideação de Patentes - Biodiesel</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #334155;
+            padding-bottom: 50px;
+        }
+        h1 {
+            margin-top: 30px;
+            color: #0f172a;
+            font-size: 28px;
+        }
+        .subtitle {
+            margin-bottom: 20px;
+            color: #64748b;
+            font-size: 16px;
+        }
+        #dashboard {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        svg {
+            display: block;
+            margin: 0 auto;
+        }
+        .node rect {
+            fill: #ffffff;
+            stroke: #cbd5e1;
+            stroke-width: 2px;
+            rx: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .node text {
+            font-size: 13px;
+            font-weight: 500;
+            pointer-events: none;
+            fill: #334155;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+        .node.active rect {
+            fill: #f0fdf4;
+            stroke: #16a34a;
+            stroke-width: 3px;
+        }
+        .node.active text {
+            fill: #166534;
+            font-weight: 700;
+        }
+        .node:hover rect {
+            stroke: #94a3b8;
+            stroke-width: 3px;
+        }
+        .link {
+            fill: none;
+            stroke: #16a34a;
+            stroke-width: 4px;
+            opacity: 0.6;
+            transition: d 0.3s ease;
+        }
+        
+        /* Seção de Informações */
+        #info-container {
+            width: 900px;
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .info-card {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-top: 4px solid #cbd5e1;
+        }
+        .info-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-card .card-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+        .info-card p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #475569;
+        }
+
+        /* Seção da Ideia Final */
+        #idea-container {
+            width: 860px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+        #idea-container h3 {
+            margin: 0 0 15px 0;
+            color: #4ade80;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #idea-text {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .highlight {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Matriz de Ideação de Patentes - Biodiesel Brasil</h1>
+    <div class="subtitle">1. Selecione as bases. 2. Estude os elementos. 3. Explore a hipótese gerada.</div>
+
+    <div id="dashboard"></div>
+
+    <div id="info-container">
+        <div class="info-card" style="border-top-color: #3b82f6;">
+            <h4>Base Tecnológica Global</h4>
+            <div class="card-title" id="card-cluster-title">-</div>
+            <p id="card-cluster-desc">-</p>
+        </div>
+        <div class="info-card" style="border-top-color: #f59e0b;">
+            <h4>A Restrição Brasileira</h4>
+            <div class="card-title" id="card-var-title">-</div>
+            <p id="card-var-desc">-</p>
+        </div>
+        <div class="info-card" style="border-top-color: #8b5cf6;">
+            <h4>Estratégia de Inovação</h4>
+            <div class="card-title" id="card-strat-title">-</div>
+            <p id="card-strat-desc">-</p>
+        </div>
+    </div>
+
+    <div id="idea-container">
+        <h3>💡 Proposta de Nova Patente (Inventing Around)</h3>
+        <div id="idea-text">Selecione as três variáveis acima para gerar o conceito.</div>
+    </div>
+
+    <script>
+        const width = 900;
+        const height = 550;
+        const colWidth = 260;
+        const rectHeight = 45;
+
+        // Base de Dados Rica com Contextos
+        const data = [
+            {
+                title: "1. Base Tecnológica",
+                x: 150,
+                nodes: [
+                    { text: "C1: Controle Adaptativo", desc: "Sistemas que adaptam a calibração da ECU ao detectar a proporção de FAME no tanque ou no óleo.", action: "ajustar dinamicamente o avanço de injeção e parâmetros do motor" },
+                    { text: "C2: Contaminação de Óleo", desc: "Tecnologias de remoção ativa de biodiesel do cárter utilizando sistemas de vácuo ou calor residual.", action: "extrair e evaporar o biodiesel acumulado no lubrificante" },
+                    { text: "C3: Adaptação de Motores", desc: "Estratégias de aquecimento de linhas e controle de carga para evitar o congelamento de fluidos no inverno.", action: "prevenir o congelamento e instabilidade de torque" },
+                    { text: "C4: Diagnóstico de Injeção", desc: "Sistemas não invasivos baseados em pressão para diferenciar vazamentos e falhas em bombas e injetores.", action: "diagnosticar eletronicamente a degradação de componentes de injeção" },
+                    { text: "C5: Regeneração Pós-Trat.", desc: "Sistemas para proteger o DOC e o DPF de envenenamento e otimizar ciclos de queima de fuligem.", action: "otimizar a regeneração de filtros e proteger catalisadores" },
+                    { text: "C6: Injeção Adaptativa", desc: "Autocalibragem individual de injetores usando análise de onda de pressão e micro-testes de pulso.", action: "compensar em tempo real o entupimento e desgaste de bicos injetores" },
+                    { text: "C7: Monitoramento Fluidos", desc: "Uso de sensores dielétricos e modelos matemáticos para estimar a vida útil de filtros de combustível.", action: "monitorar a qualidade do fluido e a vida útil do filtro" },
+                    { text: "C8: Controle de Emissões", desc: "Cascatas de tratamento (SCR+ASC+OC) e caracterização profunda da fuligem para redução de NOx.", action: "neutralizar as emissões variáveis de NOx e material particulado" }
+                ]
+            },
+            {
+                title: "2. Variável Brasileira",
+                x: 450,
+                nodes: [
+                    { text: "Química do Sebo Bovino", desc: "Biodiesel rico em ácidos graxos saturados. Possui maior viscosidade, maior ponto de entupimento (CFPP) e gera depósitos mais difíceis de limpar.", context: "as propriedades críticas do sebo bovino nacional", focus: "a cristalização precoce e o envenenamento químico devido à gordura saturada" },
+                    { text: "Mistura Despadronizada", desc: "Variação constante do teor de biodiesel na bomba (B10 a B20+), que altera o poder calorífico de forma imprevisível para a ECU de fábrica.", context: "a variação imprevisível da mistura B10-B20+ na bomba", focus: "a flutuação térmica e as alterações de viscosidade sem depender de sensores químicos físicos" },
+                    { text: "Operação Severa no Agro", desc: "Uso intenso em tratores e colheitadeiras com grandes variações térmicas, operando muitas vezes com B20 a B100 em regimes de carga contínua.", context: "os ciclos severos de operação em maquinário agrícola pesado", focus: "a severidade dos ciclos de carga, poeira e clima extremo no campo" }
+                ]
+            },
+            {
+                title: "3. Estratégia de Inovação",
+                x: 750,
+                nodes: [
+                    { text: "Sensor Virtual via Software", desc: "Eliminar hardware caro. Usar dados cruzados de componentes já existentes (ex: rotação, temperatura, pressão comum) para inferir novos dados.", method: "Desenvolver um sensor virtual na ECU", strat_focus: "o cruzamento algorítmico de dados de sensores já existentes" },
+                    { text: "Adição de Modelo Preditivo", desc: "Em vez de reagir a uma falha quando ela ocorre, aplicar matemática/machine learning aos dados para prever a quebra com horas/dias de antecedência.", method: "Criar um modelo algorítmico de predição", strat_focus: "a antecipação da falha por meio da análise de comportamento e tendências" },
+                    { text: "Modificação Eletromecânica", desc: "Alterar a rotina de atuação física do sistema. Mudanças em ciclos térmicos, aberturas de válvulas em horários anormais ou injeção reversa.", method: "Implementar um novo ciclo de controle mecânico e térmico", strat_focus: "uma atuação física ativa, como pulsos térmicos ou modulação inteligente de válvulas" }
+                ]
+            }
+        ];
+
+        // Estado inicial selecionado (índices)
+        let state = { 0: 0, 1: 1, 2: 0 };
+
+        const svg = d3.select("#dashboard")
+            .append("svg")
+            .attr("width", width)
+            .attr("height", height);
+
+        const linkGroup = svg.append("g").attr("class", "links");
+        const nodeGroup = svg.append("g").attr("class", "nodes");
+
+        // Gerar coordenadas para cada nó
+        const nodesData = [];
+        data.forEach((col, colIndex) => {
+            const spacing = height / (col.nodes.length + 1);
+            
+            svg.append("text")
+                .attr("x", col.x)
+                .attr("y", 25)
+                .attr("text-anchor", "middle")
+                .attr("font-size", "14px")
+                .attr("font-weight", "bold")
+                .attr("fill", "#64748b")
+                .attr("text-transform", "uppercase")
+                .text(col.title);
+
+            col.nodes.forEach((node, rowIndex) => {
+                nodesData.push({
+                    id: `c${colIndex}_r${rowIndex}`,
+                    col: colIndex,
+                    row: rowIndex,
+                    x: col.x,
+                    y: spacing * (rowIndex + 1) + 15,
+                    data: node 
+                });
+            });
+        });
+
+        const drawLinks = () => {
+            linkGroup.selectAll("*").remove();
+
+            const pathGen = d3.linkHorizontal()
+                .x(d => d.x)
+                .y(d => d.y);
+
+            const n0 = nodesData.find(n => n.col === 0 && n.row === state[0]);
+            const n1 = nodesData.find(n => n.col === 1 && n.row === state[1]);
+            const n2 = nodesData.find(n => n.col === 2 && n.row === state[2]);
+
+            const getRight = n => ({x: n.x + colWidth/2, y: n.y});
+            const getLeft = n => ({x: n.x - colWidth/2, y: n.y});
+
+            linkGroup.append("path")
+                .attr("class", "link")
+                .attr("d", pathGen({source: getRight(n0), target: getLeft(n1)}));
+            
+            linkGroup.append("path")
+                .attr("class", "link")
+                .attr("d", pathGen({source: getRight(n1), target: getLeft(n2)}));
+        };
+
+        const updateUI = () => {
+            const n0 = data[0].nodes[state[0]];
+            const n1 = data[1].nodes[state[1]];
+            const n2 = data[2].nodes[state[2]];
+            
+            // Atualizar Cards de Informação
+            document.getElementById('card-cluster-title').innerText = n0.text;
+            document.getElementById('card-cluster-desc').innerText = n0.desc;
+
+            document.getElementById('card-var-title').innerText = n1.text;
+            document.getElementById('card-var-desc').innerText = n1.desc;
+
+            document.getElementById('card-strat-title').innerText = n2.text;
+            document.getElementById('card-strat-desc').innerText = n2.desc;
+
+            // Gerar Texto da Ideia
+            const ideaHTML = `
+                <p><strong>Conceito Base:</strong> A ideia é <u>${n2.method}</u> com o objetivo principal de <u>${n0.action}</u>. Esta solução visa resolver especificamente os problemas gerados por <u>${n1.context}</u>.</p>
+                <p><strong>Diferencial Técnico (Proteção IP):</strong> Ao invés de tentar copiar a abordagem das patentes originais, a "Invenção Brasileira" utilizaria <span class="highlight">${n2.strat_focus}</span> para neutralizar <span class="highlight">${n1.focus}</span>. Isso cria um 'white space' técnico focado no nosso mercado de biodiesel, tornando a inovação altamente protegível e com aderência imediata no ecossistema local.</p>
+            `;
+            
+            document.getElementById('idea-text').innerHTML = ideaHTML;
+        };
+
+        // Renderizar nós
+        const nodes = nodeGroup.selectAll(".node")
+            .data(nodesData)
+            .enter()
+            .append("g")
+            .attr("class", d => `node ${state[d.col] === d.row ? "active" : ""}`)
+            .attr("transform", d => `translate(${d.x},${d.y})`)
+            .on("click", function(event, d) {
+                state[d.col] = d.row;
+                
+                nodeGroup.selectAll(".node")
+                    .filter(n => n.col === d.col)
+                    .classed("active", false);
+                d3.select(this).classed("active", true);
+
+                drawLinks();
+                updateUI();
+            });
+
+        nodes.append("rect")
+            .attr("x", -colWidth/2 + 10)
+            .attr("y", -rectHeight/2)
+            .attr("width", colWidth - 20)
+            .attr("height", rectHeight);
+
+        nodes.append("text")
+            .text(d => d.data.text);
+
+        // Inicialização
+        drawLinks();
+        updateUI();
+
+    </script>
+</body>
+</html>
